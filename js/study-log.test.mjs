@@ -63,6 +63,16 @@ test('buildSession stores Seoul time, accuracy, and caps duration', () => {
   assert.equal(session.wrongItems[0].word, 'pancake');
 });
 
+test('keyboard spelling sessions keep their own kind', () => {
+  const session = StudyLog.buildSession({
+    section: 'LF', unitKey: 'LF/1', unitLabel: 'LF Day 1 키보드',
+    startedAt: '2026-12-13T01:00:00.000Z', finishedAt: '2026-12-13T01:02:00.000Z',
+    questionCount: 8, correctCount: 6, kind: 'spell', wrongItems: []
+  });
+  assert.equal(session.kind, 'spell');
+  assert.equal(session.accuracy, 75);
+});
+
 test('listen sessions have no accuracy', () => {
   const session = StudyLog.buildSession({
     section: 'NS',

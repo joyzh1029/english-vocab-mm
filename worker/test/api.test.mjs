@@ -115,6 +115,30 @@ test('records sync between two devices and stay private', async () => {
   assert.equal(rest.json.sessions.length, 1);
   assert.notEqual(rest.json.sessions[0].id, first.id);
 
+  const typed = session({
+    kind: 'spell',
+    unitLabel: 'LF Day 1 키보드',
+    startedAt: '2026-12-13T16:00:00.000Z',
+    finishedAt: '2026-12-13T16:03:00.000Z',
+    questionCount: 8,
+    correctCount: 6,
+  });
+  const typedSave = await api('/v1/sessions', { method: 'POST', token: tablet, ip: '203.0.113.21', body: { sessions: [typed] } });
+  assert.equal(typedSave.status, 200);
+  const typedSeen = await api('/v1/sessions', { token: phone, ip: '203.0.113.22' });
+  const typedRow = typedSeen.json.sessions.find((row) => row.id === typed.id);
+  assert.equal(typedRow.kind, 'spell');
+  assert.equal(typedRow.accuracy, 75);
+  assert.equal(typedRow.unitLabel, 'LF Day 1 키보드');
+
+  const unknown = await api('/v1/sessions', {
+    method: 'POST',
+    token: tablet,
+    ip: '203.0.113.21',
+    body: { sessions: [{ ...session(), kind: 'nope' }] },
+  });
+  assert.equal(unknown.status, 400);
+
   const evil = await api('/v1/health', { origin: 'https://evil.example' });
   assert.equal(evil.headers.get('access-control-allow-origin'), null);
   const pages = await api('/v1/sessions', { token: phone, ip: '203.0.113.22', origin: 'https://joyzh1029.github.io' });

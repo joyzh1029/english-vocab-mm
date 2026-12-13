@@ -64,7 +64,7 @@
     if (durationSec > 7200) durationSec = 7200;
     const questionCount = input.questionCount | 0;
     const correctCount = input.correctCount | 0;
-    const kind = input.kind === 'listen' ? 'listen' : 'test';
+    const kind = input.kind === 'listen' ? 'listen' : input.kind === 'spell' ? 'spell' : 'test';
     return {
       id: input.id || crypto.randomUUID(),
       section: input.section,

@@ -17,6 +17,7 @@ function run(args) {
 }
 
 await run(['wrangler', 'd1', 'migrations', 'apply', 'leo-vocab-log', '--local', '--persist-to', persist, '-y']);
+await run(['wrangler', 'd1', 'execute', 'leo-vocab-log', '--local', '--persist-to', persist, '--command', 'DELETE FROM sessions; DELETE FROM devices; DELETE FROM auth_attempts;']);
 
 const dev = spawn('npx', [
   'wrangler', 'dev',

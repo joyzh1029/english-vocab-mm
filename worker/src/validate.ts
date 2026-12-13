@@ -22,7 +22,7 @@ export type StoredSession = {
   correctCount: number;
   accuracy: number | null;
   wrongItems: WrongItem[];
-  kind: 'test' | 'listen';
+  kind: 'test' | 'listen' | 'spell';
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -84,7 +84,7 @@ export function validateSession(raw: unknown, now = Date.now()): StoredSession |
   if (finished < Date.parse('2024-01-01T00:00:00.000Z') || finished > now + 86400000) return null;
   let durationSec = Math.round((finished - started) / 1000);
   if (durationSec > 7200) durationSec = 7200;
-  const kind = row.kind === 'listen' ? 'listen' : row.kind === 'test' ? 'test' : null;
+  const kind = row.kind === 'listen' ? 'listen' : row.kind === 'test' ? 'test' : row.kind === 'spell' ? 'spell' : null;
   if (!kind) return null;
   if (!Number.isInteger(row.questionCount) || !Number.isInteger(row.correctCount)) return null;
   const questionCount = row.questionCount as number;
