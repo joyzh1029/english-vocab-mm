@@ -1,0 +1,31 @@
+{
+  "name": "leo-vocab-log",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-13",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.05
+    }
+  },
+  "secrets": {
+    "required": ["ACCESS_CODE"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "leo-vocab-log",
+      "database_id": "b64f8d85-a876-48b0-9e0f-8658cdeee3be",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

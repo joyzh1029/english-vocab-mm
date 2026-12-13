@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "scripts": {
+    "test": "node --test js/study-log.test.mjs && npm test --prefix worker"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "leo-vocab-log",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "types": "wrangler types",
+    "test": "node test/run.mjs",
+    "check": "wrangler deploy --dry-run"
+  },
+  "devDependencies": {
+    "wrangler": "^4.54.0"
+  }
+}

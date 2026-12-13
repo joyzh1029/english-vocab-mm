@@ -5,13 +5,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>영어 단어 공부 · M(M) I2-A</title>
 <style>
-:root{--bg:#FFF8EC;--ink:#2B2B3A;--muted:#7A7A8C;--LF:#FF8A5B;--NS:#4EA8DE;--FW:#5CC98B;--GR:#A27BE0;--WR:#F2617A;--LFt:#FFE6DA;--NSt:#DDF0FB;--FWt:#DDF6E8;--GRt:#EEE4FB;--WRt:#FDE2E7;--ok:#2DB36F;--bad:#F2617A}
+:root{--bg:#FFF8EC;--ink:#2B2B3A;--muted:#7A7A8C;--LF:#FF8A5B;--NS:#4EA8DE;--FW:#5CC98B;--GR:#A27BE0;--WR:#F2617A;--LOG:#5B6EE1;--LFt:#FFE6DA;--NSt:#DDF0FB;--FWt:#DDF6E8;--GRt:#EEE4FB;--WRt:#FDE2E7;--LOGt:#E4E8FF;--ok:#2DB36F;--bad:#F2617A}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;cursor:pointer}
 header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--bg);border-bottom:2px solid #F1E6D2}
-header h1{font-size:22px;margin:0;flex:1;line-height:1.2}
+header h1{font-size:22px;margin:0;flex:1;min-width:0;line-height:1.2}
 .hbtn{font-size:19px;border:none;background:#fff;border-radius:16px;padding:10px 16px;box-shadow:0 2px 0 #E8DCC6;min-height:50px;white-space:nowrap}
+@media (max-width:520px){
+header{gap:8px;padding:10px 12px}
+header h1{font-size:17px;white-space:nowrap}
+.hbtn{font-size:16px;padding:8px 10px;min-height:44px}
+}
 main{padding:18px;max-width:1100px;margin:0 auto 60px}
 .courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
 .course{position:relative;border:none;border-radius:28px;padding:26px 22px;color:#fff;text-align:left;min-height:170px;box-shadow:0 6px 0 rgba(0,0,0,.12)}
@@ -95,11 +100,35 @@ main{padding:18px;max-width:1100px;margin:0 auto 60px}
 .chip.on{background:var(--cc);border-color:var(--cc);color:#fff}
 .foot{margin-top:30px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .small{font-size:14px;color:var(--muted);text-align:center;margin-top:14px}
+.course.wide b{font-size:34px;letter-spacing:0}
+.logsum{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}
+@media (max-width:520px){.logsum{grid-template-columns:1fr}}
+.logcard{background:#fff;border-radius:22px;padding:16px 18px;box-shadow:0 4px 0 #E8DCC6}
+.logcard span{display:block;font-size:16px;color:var(--muted);font-weight:700}
+.logcard b{display:block;font-size:32px;margin:4px 0;line-height:1.2}
+.logcard small{display:block;font-size:16px;color:#555;line-height:1.4}
+.daysrow,.wk{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.dot{min-width:42px;height:42px;padding:0 4px;border-radius:12px;background:#F3EEE6;color:#B5AFA5;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1}
+@media (max-width:520px){
+.wk{flex-wrap:nowrap;gap:4px}
+.wk .dot{min-width:0;flex:1;height:40px;font-size:12px}
+}
+.logtable{width:100%;border-collapse:collapse}
+.logtable th{font-size:14px;color:var(--muted);text-align:left;padding:6px}
+.logtable td{font-size:16px;padding:8px 6px;vertical-align:top;border-bottom:1px solid #F1E6D2;word-break:keep-all}
+@media (max-width:700px){
+.logtable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.logtable,.logtable tbody,.logtable tr,.logtable td{display:block;width:100%}
+.logtable tr{background:#fff;border-radius:18px;padding:12px 14px;margin:0 0 10px;box-shadow:0 3px 0 #E8DCC6}
+.logtable td{border:none;display:flex;justify-content:space-between;gap:12px;padding:4px 0;text-align:right}
+.logtable td::before{content:attr(data-label);color:var(--muted);font-weight:700;text-align:left;flex:none}
+}
 </style></head><body>
 <header><button class="hbtn" id="back" hidden>◀ 뒤로</button><h1 id="title">영어 단어 공부</h1><button class="hbtn" id="home" hidden>🏠</button></header>
 <main id="app"></main>
 <audio id="au" preload="none" playsinline></audio>
 <input type="file" id="imp" accept="application/json" hidden>
+<script src="js/study-log.js"></script>
 <script>
 const C={LF:{ko:"단어 외우기",zh:"背单词+拼写",desc:"단어 → 스펠링 → 단어 → 뜻",u:"Day"},NS:{ko:"단어 + 예문 외우기",zh:"单词+例句",desc:"단어 → 스펠링 → 단어 → 뜻 → 예문",u:"Day"},FW:{ko:"읽고 뜻 알기",zh:"认读",desc:"단어 → 뜻 (스펠링은 안 외워도 돼요)",u:"Page"},GR:{ko:"문법 · 표현",zh:"语法句型",desc:"문장 듣고 따라 말하기 + 포인트",u:"Day"}};
 let D,META,ITEMS=[],GRAM=[],BYID={};
@@ -153,8 +182,9 @@ function home(){
   app.innerHTML='<div class="courses">'+['LF','NS','FW','GR'].map(k=>{const n=unitsOf(k).length;
     return `<button class="course" style="background:var(--${k})" data-go="${k}"><b>${k==='GR'?'문법':k}</b><span>${C[k].ko} <small style="display:inline;font-size:16px">${C[k].zh}</small></span><small>${C[k].desc}<br>${n}개 ${C[k].u}</small></button>`}).join('')+
    `<button class="course" style="background:var(--WR)" data-go="wrong">${wc?`<span class="badge">${wc}</span>`:''}<b>오답노트</b><span>틀린 문제 다시 풀기 <small style="display:inline;font-size:16px">错题本</small></span><small>${wc?`복습할 문제 ${wc}개`:'아직 틀린 문제가 없어요 👍'}<br>마스터 ${Object.keys(S.mastered).length}개</small></button>`+
-   `<button class="course" style="background:#F5B83D" data-go="mix"><b>섞어서 테스트</b><span>여러 Day 골라서 <small style="display:inline;font-size:16px">混合测试</small></span><small>LF · NS · FW · 문법<br>10문제씩</small></button></div>`+
-   `<div class="foot"><button class="sbtn" id="exp">💾 진도 내보내기 (导出)</button><button class="sbtn" id="impb">📂 진도 불러오기 (导入)</button></div><p class="small">${esc(META.book)} · 진도와 오답노트는 이 기기에 저장돼요</p>`;
+   `<button class="course" style="background:#F5B83D" data-go="mix"><b>섞어서 테스트</b><span>여러 Day 골라서 <small style="display:inline;font-size:16px">混合测试</small></span><small>LF · NS · FW · 문법<br>10문제씩</small></button>`+
+   `<button class="course wide" style="background:var(--LOG)" data-go="log"><b>학습 기록</b><span>테스트 결과 모아 보기 <small style="display:inline;font-size:16px">学习记录</small></span><small>오늘·이번 주, 틀린 단어<br>엄마 폰과 맞춰요</small></button></div>`+
+   `<div class="foot"><button class="sbtn" id="exp">💾 진도 내보내기 (导出)</button><button class="sbtn" id="impb">📂 진도 불러오기 (导入)</button></div><p class="small">${esc(META.book)} · 진도·오답노트는 이 기기에 저장돼요<br>학습 기록은 가족 암호로 엄마 폰과 맞춰요</p>`;
   $$('[data-go]').forEach(b=>b.onclick=()=>location.hash=b.dataset.go);
   $('#exp').onclick=()=>{const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mm-vocab-progress-'+new Date().toISOString().slice(0,10)+'.json';a.click();};
   $('#impb').onclick=()=>document.getElementById('imp').click();
@@ -191,7 +221,10 @@ function study(c,d){
   $$('[data-test]').forEach(b=>b.onclick=()=>{stopAll();startQuiz(itemsOf(c,d).map(x=>x.id),{key:k,label:uname(c,d),color:c});});
   const cards=$$('.card');
   cards.forEach(el=>el.onclick=()=>{if(el.classList.contains('playing')&&seq.length===1){stopAll();return;}onSeqEnd=null;playSeq([el]);});
-  const pa=$('#pa');pa.onclick=()=>{if(pa.dataset.on){stopAll();return;}onSeqEnd=()=>markStudied(k);playSeq(cards,0);pa.dataset.on='1';pa.innerHTML='■ 멈추기';};
+  const pa=$('#pa');pa.onclick=()=>{if(pa.dataset.on){stopAll();return;}
+    const started=Date.now();
+    onSeqEnd=()=>{markStudied(k);saveStudySession(StudyLog.buildSession({section:c,unitKey:k,unitLabel:uname(c,d),startedAt:started,finishedAt:Date.now(),questionCount:0,correctCount:0,wrongItems:[],kind:'listen'}));};
+    playSeq(cards,0);pa.dataset.on='1';pa.innerHTML='■ 멈추기';};
   window.scrollTo(0,0);
 }
 function wrongPage(){
@@ -259,7 +292,7 @@ function startQuiz(ids,opt){
       const t=shuf(ts).sort((a,b)=>(counts[a]||0)-(counts[b]||0))[0];(used[it.id]=used[it.id]||[]).push(t);qs.push({it,type:t});}
     round++;
   }
-  Q={qs:shuf(qs),i:0,ok:0,sess:Date.now()+'_'+Math.random(),opt,wrongIds:[]};
+  Q={qs:shuf(qs),i:0,ok:0,sess:Date.now()+'_'+Math.random(),opt,wrongIds:[],startedAt:Date.now()};
   location.hash='quiz';
 }
 function qcol(){const c=Q.opt.color;return c==='mix'?'#F5B83D':`var(--${c})`;}
@@ -346,6 +379,7 @@ function answer(ok){
     $('#next').onclick=()=>{au.pause();Q.i++;quizPage();};}
 }
 function quizEnd(){
+  if(!Q.logged){Q.logged=true;if(Q.qs.length)saveStudySession(sessionFromQuiz());}
   const n=Q.qs.length,sc=Math.round(Q.ok/n*100);
   if(Q.opt.key){const p=S.prog[Q.opt.key]=S.prog[Q.opt.key]||{};p.best=Math.max(p.best||0,sc);p.last=sc;p.studied=p.studied||Date.now();save();}
   const st=sc>=90?'⭐⭐⭐':sc>=60?'⭐⭐':'⭐';
@@ -361,6 +395,81 @@ function quizEnd(){
   const bk=$('#bk');if(bk)bk.onclick=()=>location.hash=opt.key;
   $('#hm').onclick=()=>location.hash='';
 }
+/* ---------- learning record ---------- */
+const LOG_API=(location.hostname==='localhost'||location.hostname==='127.0.0.1')?(localStorage.getItem('mmvocab_api')||'https://leo-vocab-log.joyzh1029.workers.dev'):'https://leo-vocab-log.joyzh1029.workers.dev';
+let logClient,logShowAll=false;
+function initLog(){
+  logClient=StudyLog.createClient({storage:localStorage,apiBase:LOG_API});
+  logClient.flush();
+  window.addEventListener('online',()=>logClient.flush());
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')logClient.flush();});
+}
+function saveStudySession(session){logClient.addSession(session);logClient.flush();}
+function sectionName(s){return s==='GR'?'문법':s==='WR'?'오답':s==='MIX'?'섞어서':s;}
+function sessionFromQuiz(){
+  const misses={};
+  Q.wrongIds.forEach(id=>{misses[id]=(misses[id]||0)+1;});
+  const wrongItems=Object.keys(misses).map(id=>{const it=BYID[id];if(!it)return null;const g=it.course==='GR';
+    return {id,word:g?it.en:it.word,ko:g?it.ko:pos(it.korean),section:it.course,day:it.day,misses:misses[id]};}).filter(Boolean);
+  let section='MIX',unitKey='MIX',unitLabel=Q.opt.label||'섞어서 테스트';
+  if(Q.opt.wrongMode){section='WR';unitKey='WR';unitLabel='오답 다시 풀기';}
+  else if(Q.opt.key){section=Q.opt.key.split('/')[0];unitKey=Q.opt.key;unitLabel=Q.opt.label||unitKey;}
+  return StudyLog.buildSession({section,unitKey,unitLabel,startedAt:Q.startedAt||Date.now(),finishedAt:Date.now(),questionCount:Q.qs.length,correctCount:Q.ok,wrongItems,kind:'test'});
+}
+const LOG_STATUS={
+  unpaired:'가족 암호를 입력하면 엄마 폰과 맞춰요. 기록은 먼저 이 기기에 저장돼요 · 先存在这台设备',
+  ok:'클라우드와 맞춰 두었어요 · 已同步',
+  offline:'인터넷이 없어서 이 기기에만 저장했어요. 연결되면 올라가요 · 离线已保存',
+  error:'지금은 서버에 연결하지 못했어요. 기록은 이 기기에 있어요',
+  unauthorized:'연결이 끊어졌어요. 가족 암호를 다시 입력해 주세요',
+  wrong:'암호가 달라요. 다시 확인해 주세요',
+  slow:'너무 여러 번 틀렸어요. 15분 뒤에 다시 해 주세요',
+  idle:'연결을 확인하고 있어요'
+};
+function accText(n){return n==null?'—':n+'%';}
+function renderLog(status){
+  const sum=logClient.summary(['LF','NS','FW','GR'].map(section=>({section,title:section==='GR'?'문법':section,ko:C[section].ko,zh:C[section].zh,unit:C[section].u,days:unitsOf(section)})));
+  const st=status||logClient.lastStatus();
+  const paired=logClient.paired();
+  const sessions=logClient.sessions();
+  const shown=logShowAll?sessions:sessions.slice(0,30);
+  const names=['월','화','수','목','금','토','일'];
+  const pairBox=!paired?`<div class="box"><h3>가족 암호 · 家庭密码</h3><p class="tip">태블릿과 엄마 폰에 한 번씩만 입력해요. 이 기기가 기억하고, 암호는 저장하지 않아요.</p><input id="code" class="kbd" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="암호"><button class="big" id="pairbtn" style="background:var(--LOG);margin-top:12px">연결하기</button>${st.state==='wrong'||st.state==='slow'?`<p class="hint">${esc(LOG_STATUS[st.state])}</p>`:''}</div>`:'';
+  app.innerHTML=pairBox+
+    `<p class="hint" id="logst">${esc(LOG_STATUS[st.state]||LOG_STATUS.idle)}</p>`+
+    `<div class="logsum"><div class="logcard"><span>오늘 · 今天</span><b>${sum.today.sessionCount?sum.today.sessionCount+'번':'아직'}</b><small>${StudyLog.formatMinutes(sum.today.minutes)} · 정답 ${accText(sum.today.accuracy)}</small></div>`+
+    `<div class="logcard"><span>이번 주 · 本周 ${sum.week.start.slice(5).replace('-','/')}–${sum.week.end.slice(5).replace('-','/')}</span><b>${sum.thisWeek.daysStudied}일</b><small>${StudyLog.formatMinutes(sum.thisWeek.minutes)} · 정답 ${accText(sum.thisWeek.accuracy)} · ${sum.thisWeek.sessionCount}번</small><div class="wk">`+
+    sum.weekDates.map((d,i)=>`<span class="dot" style="${sum.thisWeek.dates.includes(d)?'background:var(--LOG);color:#fff':''}">${names[i]} ${Number(d.slice(-2))}</span>`).join('')+`</div></div></div>`+
+    `<p class="hint">지금까지 ${sum.all.daysStudied}일 · ${StudyLog.formatMinutes(sum.all.minutes)} · 평균 정답 ${accText(sum.all.accuracy)} · 全部</p>`+
+    `<div class="box"><h3>영역별 진도 · 各部分进度</h3><p class="hint">회색은 아직, 연한 색은 공부함, 진한 색은 90점 이상 · 未学 / 已学 / 90分以上</p>`+
+    sum.sections.map(sec=>`<h3 style="color:var(--${sec.section});margin:12px 0 0">${esc(sec.title)} · ${esc(sec.ko)} <small style="color:var(--muted);font-size:15px">${esc(sec.zh)} · ${sec.done}/${sec.days.length} · 90점 ${sec.mastered}</small></h3><div class="daysrow">`+
+      sec.days.map(d=>`<span class="dot" style="${d.status==='mastered'?`background:var(--${sec.section});color:#fff`:d.status==='done'?`background:var(--${sec.section}t);color:var(--ink)`:''}">${d.day}</span>`).join('')+`</div>`).join('')+
+    `</div><div class="box"><h3>자주 틀린 단어 · 常错单词</h3>`+
+    (sum.wrongWords.length?`<div class="wl">`+sum.wrongWords.slice(0,8).map(w=>`<div class="wi"><div class="t"><div class="w">${esc(w.word)}</div><div class="k">${esc(w.ko)}</div><div class="m"><span class="tag" style="background:var(--${SECTIONS_COLOR(w.section)})">${esc(sectionName(w.section))}${w.day!=null?' '+w.day:''}</span>틀린 횟수 ${w.misses}번</div></div></div>`).join('')+`</div>`:'<p class="tip">아직 없어요. 테스트를 하면 여기에 모여요.</p>')+
+    `</div><div class="box"><h3>최근 기록 · 最近记录</h3>`+
+    (shown.length?`<table class="logtable"><thead><tr><th>날짜</th><th>영역</th><th>내용</th><th>시간</th><th>결과</th><th>틀린 단어</th></tr></thead><tbody>`+
+      shown.map(s=>{const words=(s.wrongItems||[]).map(w=>esc(w.word));const wrong=words.length?words.slice(0,6).join(', ')+(words.length>6?` 외 ${words.length-6}`:''):'없음';
+        const score=s.kind==='listen'?'듣기':`${s.correctCount}/${s.questionCount} · ${s.accuracy}%`;
+        return `<tr><td data-label="날짜">${esc(StudyLog.formatWhen(s.finishedAt))}</td><td data-label="영역">${esc(sectionName(s.section))}</td><td data-label="내용">${esc(s.unitLabel)}</td><td data-label="시간">${esc(StudyLog.formatMinutes(s.durationSec))}</td><td data-label="결과">${score}</td><td data-label="틀린 단어">${wrong}</td></tr>`;}).join('')+
+      `</tbody></table>`:'<p class="tip">아직 기록이 없어요. 테스트를 끝내면 여기에 쌓여요.</p>')+
+    (sessions.length>30&&!logShowAll?`<div class="foot"><button class="sbtn" id="more">더 보기 (${sessions.length})</button></div>`:'')+
+    `</div><div class="foot"><button class="sbtn" id="refresh">↻ 다시 맞추기</button>${paired?'<button class="sbtn" id="forget">이 기기 연결 끊기</button>':''}</div>`;
+  const pair=$('#pairbtn');
+  if(pair){const go=async()=>{pair.disabled=true;const input=$('#code');const res=await logClient.pair(input.value);if(logClient.paired())input.value='';if(decodeURIComponent(location.hash.slice(1))!=='log')return;renderLog(res);};
+    pair.onclick=go;const code=$('#code');if(code)code.onkeydown=e=>{if(e.key==='Enter')go();};}
+  const more=$('#more');if(more)more.onclick=()=>{logShowAll=true;renderLog(logClient.lastStatus());};
+  $('#refresh').onclick=async()=>{const res=await logClient.flush();if(decodeURIComponent(location.hash.slice(1))!=='log')return;renderLog(res);};
+  const forget=$('#forget');if(forget)forget.onclick=()=>{if(!confirm('이 기기의 연결을 끊을까요? 기록은 남아요.'))return;logClient.forget();renderLog(logClient.lastStatus());};
+}
+function SECTIONS_COLOR(s){return s==='WR'?'WR':s==='MIX'?'LOG':(C[s]?s:'LOG');}
+async function logPage(){
+  logShowAll=false;
+  setHead('학습 기록 · 学习记录','#');
+  app.innerHTML='<p class="hint">기록을 불러오는 중…</p>';
+  const status=await logClient.flush();
+  if(decodeURIComponent(location.hash.slice(1))!=='log')return;
+  renderLog(status);
+}
 /* ---------- router ---------- */
 function route(){
   stopAll();app.style.removeProperty('--qc');
@@ -368,10 +477,12 @@ function route(){
   if(!a)return home();
   if(a==='wrong')return wrongPage();
   if(a==='mix')return mixPage();
+  if(a==='log')return logPage();
   if(a==='quiz')return quizPage();
   if(C[a]){if(!b)return dayList(a);return study(a,+b);}
   home();
 }
+initLog();
 fetch('data/data.json').then(r=>r.json()).then(d=>{D=d;META=d.meta;ITEMS=d.items;GRAM=d.grammar;
   ITEMS.forEach(x=>BYID[x.id]=x);GRAM.forEach(g=>g.rows.forEach(r=>{r.course='GR';r.day=g.day;BYID[r.id]=r;}));route();});
 window.onhashchange=route;
